@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kantin Digital - Pesan Tanpa Antre</title>
+    <!-- Impor Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- [BARU] Impor Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Impor Font (Poppins dan Playfair Display) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Inline Style untuk menerapkan font -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        /* Judul menggunakan font estetik Playfair Display */
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Efek gradien halus untuk banner */
+        .hero-gradient {
+            background-color: #F5F3FF; /* bg-purple-50 */
+            background-image: linear-gradient(135deg, #EDE9FE 0%, #F5F3FF 50%, #E0E7FF 100%); /* soft purple to blue */
+        }
+        /* Sembunyikan scrollbar untuk daftar item di modal */
+        #cart-items-list::-webkit-scrollbar {
+            display: none;
+        }
+        #cart-items-list {
+            -ms-overflow-style: none;  /* IE dan Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="bg-purple-50 text-gray-700">
+
+    <!-- Navigasi Bar -->
+    <nav class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo/Brand -->
+            <a href="#" class="text-2xl font-display font-bold text-purple-800">
+                Kantin<span class="text-rose-500">.</span>ID
+            </a>
+            <!-- Menu Links -->
+            <div class="hidden md:flex space-x-6 items-center">
+                <a href="#home" class="text-purple-700 hover:text-rose-500 transition duration-300">Home</a>
+                <a href="#fitur" class="text-purple-700 hover:text-rose-500 transition duration-300">Fitur</a>
+                <a href="#menu" class="text-purple-700 hover:text-rose-500 transition duration-300">Menu</a>
+                <a href="#cara-kerja" class="text-purple-700 hover:text-rose-500 transition duration-300">Cara Kerja</a>
+            </div>
+            <!-- Ikon Troli -->
+            <div class="flex items-center">
+                <button id="cart-icon-btn" class="relative text-purple-700 hover:text-rose-500 transition duration-300 mr-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <!-- Badge Notifikasi Jumlah Item -->
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-rose-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center hidden">
+                        0
+                    </span>
+                </button>
+                <a href="#" class="hidden md:block bg-purple-600 text-white px-5 py-2 rounded-full hover:bg-purple-700 transition duration-300 shadow-lg">
+                    Login
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero/Banner Section -->
+    <section id="home" class="hero-gradient pt-20 pb-24 md:pb-32">
+        <div class="container mx-auto px-6 grid md:grid-cols-2 items-center gap-12">
+            <!-- Teks Hero -->
+            <div class="text-center md:text-left">
+                <h1 class="text-5xl md:text-6xl lg:text-7xl font-bold text-purple-900 leading-tight">
+                    Kantin Digital
+                </h1>
+                <p class="mt-4 text-lg text-purple-700 max-w-lg mx-auto md:mx-0">
+                    Solusi modern untuk pemesanan kantin. Ucapkan selamat tinggal pada antrean panjang dan nikmati waktu istirahatmu.
+                </p>
+                <div class="mt-8 flex justify-center md:justify-start space-x-4">
+                    <a href="#menu" class="bg-purple-600 text-white px-8 py-3 rounded-full text-lg font-medium hover:bg-purple-700 transition duration-300 shadow-xl">
+                        Lihat Menu Hari Ini
+                    </a>
+                    <a href="#" class="bg-white text-purple-600 px-8 py-3 rounded-full text-lg font-medium hover:bg-gray-100 transition duration-300 shadow-xl border border-purple-200">
+                        Cara Pesan
+                    </a>
+                </div>
+            </div>
+            <!-- Gambar Hero -->
+            <div class="hidden md:block">
+                <img src="https://source.unsplash.com/500x400/?food,canteen,aesthetic" 
+                     alt="Ilustrasi Makanan Kantin Digital" 
+                     class="rounded-3xl shadow-2xl object-cover"
+                     onerror="this.src='https://placehold.co/500x400/EDE9FE/4C1D95?text=Gambar+Kantin'">
+            </div>
+        </div>
+    </section>
+
+    <!-- Fitur Unggulan -->
+    <section id="fitur" class="py-24 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-display font-bold text-center text-purple-900 mb-4">
+                Kenapa Harus Digital?
+            </h2>
+            <p class="text-center text-lg text-gray-600 mb-16 max-w-2xl mx-auto">
+                Didesain untuk mempermudah hidupmu di kampus atau sekolah. Fokus pada belajar (dan makan enak!).
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Fitur 1: Menu Harian -->
+                <div class="bg-purple-50 p-8 rounded-2xl shadow-lg text-center transition-transform transform hover:-translate-y-2">
+                    <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13.5M12 6.253v-1.5M12 6.253h.008m-.008 0c.013 0 .025 0 .038 0m-1.5.008H12m0 0v-1.5m0 1.5c0 .013 0 .025 0 .038m0 0h-.008m.008 0c.013 0 .025 0 .038 0m-1.5.008H12m0 0v-1.5m0 1.5c0 .013 0 .025 0 .038m0 0h-.008m.008 0c.013 0 .025 0 .038 0m-1.5.008H12m0 0v-1.5m0 1.5c0 .013 0 .025 0 .038m0 0h-.008" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13.5M12 6.253c-1.336 0-2.591-.52-3.536-1.464A5.003 5.003 0 0112 3c1.336 0 2.591.52 3.536 1.464a5.003 5.003 0 010 7.072M12 6.253c-1.336 0-2.591-.52-3.536-1.464a5.003 5.003 0 000 7.072M12 6.253c1.336 0 2.591.52 3.536 1.464a5.003 5.003 0 010 7.072" />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-display font-bold text-purple-800 mb-3">Menu Harian</h3>
+                    <p class="text-purple-700">Lihat menu terbaru setiap hari langsung dari ponselmu.</p>
+                </div>
+                <!-- Fitur 2: Pemesanan Online -->
+                <div class="bg-purple-50 p-8 rounded-2xl shadow-lg text-center transition-transform transform hover:-translate-y-2">
+                    <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-display font-bold text-purple-800 mb-3">Pemesanan Online</h3>
+                    <p class="text-purple-700">Pesan makananmu dari kelas, perpustakaan, atau di jalan.</p>
+                </div>
+                <!-- Fitur 3: Pembayaran Non-Tunai -->
+                <div class="bg-purple-50 p-8 rounded-2xl shadow-lg text-center transition-transform transform hover:-translate-y-2">
+                    <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-display font-bold text-purple-800 mb-3">Non-Tunai & Aman</h3>
+                    <p class="text-purple-700">Isi saldo KantinPay-mu dan bayar semua pesanan tanpa repot.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bagian Menu Makanan -->
+    <section id="menu" class="py-24 bg-purple-50">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-display font-bold text-center text-purple-900 mb-16">
+                Menu Populer Hari Ini
+            </h2>
+            <!-- [DIUBAH] Grid ini akan diisi oleh JavaScript dari Supabase -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Data menu akan dimuat di sini... -->
+                <p id="menu-loading" class="col-span-1 md:col-span-4 text-center text-purple-700 text-lg">
+                    Memuat menu...
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- [BAGIAN BARU] Fitur Berdasarkan Peran -->
+    <section id="cara-kerja" class="py-24 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-display font-bold text-center text-purple-900 mb-4">
+                Satu Aplikasi, Tiga Peran
+            </h2>
+            <p class="text-center text-lg text-gray-600 mb-16 max-w-2xl mx-auto">
+                Kantin Digital melayani semua kebutuhan, mulai dari siswa yang memesan, guru yang mengelola acara, hingga admin yang mengatur operasional.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Peran 1: Siswa -->
+                <div class="bg-purple-50 p-8 rounded-2xl shadow-lg text-left transition-transform transform hover:-translate-y-2">
+                    <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center mb-6">
+                        <!-- Ikon Siswa (misal: tas) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-display font-bold text-purple-800 mb-4">Untuk Siswa</h3>
+                    <ul class="list-disc list-inside space-y-2 text-purple-700">
+                        <li>Pesan makanan & bayar non-tunai.</li>
+                        <li>Isi ulang (top up) saldo KantinPay.</li>
+                        <li>Lacak status pesanan (real-time).</li>
+                    </ul>
+                    <a href="#menu" class="mt-6 inline-block text-rose-500 font-bold hover:text-rose-600 transition-colors">Mulai Pesan &rarr;</a>
+                </div>
+
+                <!-- Peran 2: Guru -->
+                <div class="bg-purple-50 p-8 rounded-2xl shadow-lg text-left transition-transform transform hover:-translate-y-2">
+                    <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center mb-6">
+                        <!-- Ikon Guru (misal: buku/presentasi) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13.5M12 6.253v-1.5M12 6.253h.008m-.008 0c.013 0 .025 0 .038 0m-1.5.008H12m0 0v-1.5m0 1.5c0 .013 0 .025 0 .038m0 0h-.008m.008 0c.013 0 .025 0 .038 0m-1.5.008H12m0 0v-1.5m0 1.5c0 .013 0 .025 0 .038m0 0h-.008m.008 0c.013 0 .025 0 .038 0m-1.5.008H12m0 0v-1.5m0 1.5c0 .013 0 .025 0 .038m0 0h-.008" />
+                          <path d="M12 6.253v13.5m0-13.5a5.003 5.003 0 013.536 1.464M12 6.253a5.003 5.003 0 00-3.536 1.464m7.072 0a5.003 5.003 0 010 7.072M5.464 7.717a5.003 5.003 0 010-7.072m7.072 7.072a5.003 5.003 0 01-7.072 0" />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-display font-bold text-purple-800 mb-4">Untuk Guru</h3>
+                    <ul class="list-disc list-inside space-y-2 text-purple-700">
+                        <li>Pemesanan reguler (pribadi).</li>
+                        <li>Pemesanan katering/grup (rapat).</li>
+                        <li>Lihat riwayat transaksi gabungan.</li>
+                    </ul>
+                    <a href="#" class="mt-6 inline-block text-rose-500 font-bold hover:text-rose-600 transition-colors">Login Guru &rarr;</a>
+                </div>
+
+                <!-- Peran 3: Admin -->
+                <div class="bg-purple-50 p-8 rounded-2xl shadow-lg text-left transition-transform transform hover:-translate-y-2">
+                    <div class="w-16 h-16 bg-rose-100 text-rose-500 rounded-full flex items-center justify-center mb-6">
+                        <!-- Ikon Admin (misal: pengaturan) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-display font-bold text-purple-800 mb-4">Untuk Admin</h3>
+                    <ul class="list-disc list-inside space-y-2 text-purple-700">
+                        <li>Manajemen menu & ketersediaan stok.</li>
+                        <li>Dasbor manajemen pesanan (real-time).</li>
+                        <li>Laporan penjualan & menu terlaris.</li>
+                    </ul>
+                    <a href="#" class="mt-6 inline-block text-rose-500 font-bold hover:text-rose-600 transition-colors">Login Admin &rarr;</a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Dibuat untuk Pengguna (Cindy) -->
+    <section id="untuk-kamu" class="py-24 hero-gradient">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-4xl font-display font-bold text-purple-900 mb-4">
+                Didesain untuk Kamu
+            </h2>
+            <p class="text-lg text-purple-700 mb-8 max-w-xl mx-auto">
+                "Sebagai mahasiswi, waktu istirahat itu berharga. Dengan Kantin Digital, saya bisa pesan makan siang dari perpus dan ambil pas jam istirahat tanpa antre sama sekali. Sangat membantu!"
+            </p>
+            <div class="flex items-center justify-center">
+                <img src="https://source.unsplash.com/60x60/?student,portrait,woman" 
+                     alt="Foto Profil Cindy" 
+                     class="w-16 h-16 rounded-full shadow-lg border-2 border-white object-cover"
+                     onerror="this.src='https://placehold.co/60x60/EDE9FE/4C1D95?text=C'">
+                <div class="ml-4 text-left">
+                    <p class="font-bold text-purple-900 text-lg">Cindy Rahma Fariska</p>
+                    <p class="text-purple-700">Pengguna Kantin Digital</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-purple-900 text-purple-200 py-16">
+        <div class="container mx-auto px-6 text-center">
+            <a href="#" class="text-3xl font-display font-bold text-white">
+                Kantin<span class="text-rose-400">.</span>ID
+            </a>
+            <p class="mt-4 mb-6 max-w-md mx-auto">
+                Membuat pengalaman makan di kantin lebih simpel dan modern untuk semua.
+            </p>
+            <div class="flex justify-center space-x-6">
+                <a href="#" class="text-purple-200 hover:text-white transition duration-300">Instagram</a>
+                <a href="#" class="text-purple-200 hover:text-white transition duration-300">Twitter</a>
+                <a href="#" class="text-purple-200 hover:text-white transition duration-300">Facebook</a>
+            </div>
+            <p class="mt-10 text-sm text-purple-400">
+                &copy; 2025 Kantin Digital. Semua hak cipta dilindungi.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Modal Troli Belanja -->
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                <h3 class="text-3xl font-display font-bold text-purple-800">Keranjang Anda</h3>
+                <button id="cart-close-btn" class="text-gray-500 hover:text-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Modal Body (Daftar Item) -->
+            <div id="cart-items-list" class="p-6 max-h-64 overflow-y-auto">
+                <!-- Item akan ditambahkan oleh JavaScript -->
+                <p id="cart-empty-msg" class="text-gray-500 text-center">Keranjangmu masih kosong.</p>
+            </div>
+            
+            <!-- Modal Footer (Total dan Checkout) -->
+            <div class="p-6 bg-gray-50 rounded-b-2xl">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-lg font-medium text-gray-600">Total Harga:</span>
+                    <span id="cart-total" class="text-2xl font-bold text-purple-900">Rp 0</span>
+                </div>
+                <button id="checkout-btn" class="w-full bg-purple-600 text-white py-3 rounded-full text-lg font-medium hover:bg-purple-700 transition duration-300 shadow-lg disabled:bg-gray-400" disabled>
+                    Lanjutkan ke Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- [MODAL BARU] Modal Checkout -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                <h3 class="text-3xl font-display font-bold text-purple-800">Konfirmasi Pesanan</h3>
+                <button id="checkout-close-btn" class="text-gray-500 hover:text-gray-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="p-6">
+                <p class="text-lg text-gray-600 mb-4">Silakan konfirmasi total pesanan Anda sebelum melanjutkan pembayaran.</p>
+                <div class="bg-purple-50 p-4 rounded-lg flex justify-between items-center mb-6">
+                    <span class="text-lg font-medium text-gray-600">Total Bayar:</span>
+                    <span id="checkout-total-display" class="text-2xl font-bold text-purple-900">Rp 0</span>
+                </div>
+                <p class="text-sm text-gray-500 text-center">Ini adalah demo. Menekan "Bayar Sekarang" akan menyelesaikan pesanan dan mengosongkan troli.</p>
+            </div>
+            
+            <!-- Modal Footer (Tombol Bayar) -->
+            <div class="p-6 bg-gray-50 rounded-b-2xl flex space-x-4">
+                <button id="checkout-cancel-btn" class="w-1/2 bg-gray-200 text-gray-700 py-3 rounded-full text-lg font-medium hover:bg-gray-300 transition duration-300">
+                    Batal
+                </button>
+                <button id="pay-now-btn" class="w-1/2 bg-purple-600 text-white py-3 rounded-full text-lg font-medium hover:bg-purple-700 transition duration-300 shadow-lg">
+                    Bayar Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Skrip Interaktivitas Troli -->
+    <script>
+        // [BARU] Inisialisasi Supabase
+        // GANTI DENGAN URL DAN KUNCI ANON PROYEK SUPABASE KAMU
+        // Kamu bisa dapatkan ini dari "Project Settings" -> "API" di dashboard Supabase.
+        const SUPABASE_URL = 'httpsYOUR_PROJECT_ID.supabase.co';
+        const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+
+        // Cek jika URL/Key masih default
+        if (SUPABASE_URL === 'httpsYOUR_PROJECT_ID.supabase.co') {
+            console.warn('PENTING: Buka file index.html dan ganti SUPABASE_URL dan SUPABASE_ANON_KEY dengan kuncimu dari panduan_supabase.md!');
+            const loadingText = document.getElementById('menu-loading');
+            if(loadingText) {
+                loadingText.textContent = 'Gagal memuat menu. Harap konfigurasikan Supabase API Keys di file index.html.';
+                loadingText.classList.add('text-red-500');
+            }
+        }
+        
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elemen Modal Troli
+            const cartIconBtn = document.getElementById('cart-icon-btn');
+// ... existing code ... -->
+            const checkoutTotalDisplay = document.getElementById('checkout-total-display');
+
+            // Tombol Menu
+            // [DIUBAH] Kita tidak bisa memilih tombol ini sekarang, karena belum ada.
+            // const addToCartButtons = document.querySelectorAll('.add-to-cart-btn'); // HAPUS/UBAH
+
+            let cartItems = []; // Array untuk menyimpan item di troli
+
+            // [BARU] Panggil fungsi untuk memuat menu dari Supabase
+            loadAndDisplayMenu();
+
+            // [BARU] Fungsi untuk memuat dan menampilkan menu
+            async function loadAndDisplayMenu() {
+                const menuGrid = document.getElementById('menu-grid');
+                const menuLoading = document.getElementById('menu-loading');
+                
+                try {
+                    // 1. Ambil data dari tabel 'menu_items'
+                    let { data: menu_items, error } = await supabase
+                        .from('menu_items') // Pastikan nama tabel SAMA PERSIS
+                        .select('*')
+                        .order('name'); // Urutkan berdasarkan nama
+
+                    if (error) throw error; // Lemparkan error jika gagal
+
+                    // 2. Render HTML
+                    if (menu_items && menu_items.length > 0) {
+                        menuLoading.remove(); // Hapus tulisan "Memuat..."
+                        menuGrid.innerHTML = ''; // Kosongkan grid
+                        
+                        // Loop setiap item menu dan buat kartu HTML-nya
+                        menu_items.forEach(item => {
+                            menuGrid.innerHTML += `
+                            <div class="bg-white rounded-2xl shadow-lg overflow-hidden transition-transform transform hover:scale-105">
+                                <img src="${item.image_url}" alt="${item.name}" class="w-full h-48 object-cover" onerror="this.src='https://placehold.co/300x200/FBCFE8/86198F?text=${encodeURIComponent(item.name)}'">
+                                <div class="p-6">
+                                    <h3 class="text-2xl font-display font-bold text-purple-800 mb-2">${item.name}</h3>
+                                    <p class="text-lg font-bold text-rose-500 mb-4">Rp ${item.price.toLocaleString('id-ID')}</p>
+                                    <button class="add-to-cart-btn w-full bg-rose-500 text-white px-6 py-2 rounded-full font-medium hover:bg-rose-600 transition duration-300"
+                                            data-name="${item.name}"
+                                            data-price="${item.price}">
+                                        Tambah ke Troli
+                                    </button>
+                                </div>
+                            </div>
+                            `;
+                        });
+                    } else {
+                        menuLoading.textContent = 'Menu sedang kosong hari ini.';
+                    }
+
+                    // 3. [PENTING] Pasang event listener SETELAH tombol dibuat
+                    attachCartListeners();
+
+                } catch (error) {
+                    console.error('Error memuat menu:', error.message);
+                    if(menuLoading) {
+                        menuLoading.textContent = 'Gagal memuat menu. Periksa koneksi atau API key.';
+                        menuLoading.classList.add('text-red-500');
+                    }
+                }
+            }
+
+            // [BARU] Fungsi untuk memasang listener ke tombol "Tambah ke Troli"
+            function attachCartListeners() {
+                const addToCartButtons = document.querySelectorAll('.add-to-cart-btn');
+                
+                addToCartButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const name = e.target.getAttribute('data-name');
+                        const price = parseFloat(e.target.getAttribute('data-price'));
+                        
+                        addItemToCart(name, price);
+                        showNotification(`${name} ditambahkan ke troli!`);
+                    });
+                });
+            }
+
+
+            // --- Fungsi Modal ---
+            const toggleCartModal = () => {
+// ... existing code ... -->
+            });
+
+            // [DIUBAH] Tombol "Bayar Sekarang" (dijadikan async untuk Supabase)
+            payNowBtn.addEventListener('click', async () => {
+                // Ambil total harga dan item
+                const totalPrice = cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
+                const itemsJson = JSON.stringify(cartItems); // Simpan item sebagai JSON
+
+                try {
+                    // [BARU] Simpan pesanan ke tabel 'orders' di Supabase
+                    const { data, error } = await supabase
+                        .from('orders') // Pastikan nama tabel SAMA PERSIS
+                        .insert([
+                            { total_price: totalPrice, items_json: itemsJson }
+                        ]);
+
+                    if (error) throw error; // Lemparkan error jika gagal simpan
+
+                    // [SUKSES] Jika berhasil disimpan, lanjutkan alur seperti biasa
+                    toggleCheckoutModal(); // Tutup modal checkout
+                    showNotification("Pembayaran berhasil! Pesananmu sedang disiapkan.", true);
+                    
+                    // Kosongkan troli
+                    cartItems = [];
+                    updateCartDisplay();
+
+                } catch (error) {
+                    console.error('Error menyimpan pesanan:', error.message);
+                    showNotification("Gagal menyimpan pesanan. Coba lagi.", false);
+                }
+            });
+
+            // [DIUBAH] Hapus pemanggilan event listener yang lama
+            // addToCartButtons.forEach(button => { ... }); // Ini dihapus karena sudah dipindah ke attachCartListeners()
+
+            function addItemToCart(name, price) {
+// ... existing code ... -->
